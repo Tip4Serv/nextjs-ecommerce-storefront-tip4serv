@@ -19,6 +19,29 @@ VALUES
 ON CONFLICT (id) DO NOTHING;
 
 
+-- RustySpoons Prize Spins: additional database tables
+-- Does not modify existing Tip4Serv tables.
+
+-- Player spin-credit balances
+CREATE TABLE IF NOT EXISTS public.prize_spin_balances (
+    customer_key TEXT PRIMARY KEY,
+    spins_available INTEGER NOT NULL DEFAULT 0
+        CHECK (spins_available >= 0),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Verified purchases that grant spin credits
+CREATE TABLE IF NOT EXISTS public.prize_spin_purchases (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    payment_id TEXT NOT NULL UNIQUE,
+    customer_key TEXT NOT NULL,
+    spins_purchased INTEGER NOT NULL CHECK (spins_purchased > 0),
+    amount NUMERIC(12,2) NOT NULL CHECK (amount >= 0),
+    currency CHAR(3) NOT NULL DEFAULT 'GBP',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Prize catalogue and published odds
 CREATE TABLE IF NOT EXISTS public.prize_spin_prizes (
     prize_id TEXT PRIMARY KEY,
     prize_name TEXT NOT NULL,
@@ -98,6 +121,19 @@ CREATE INDEX IF NOT EXISTS idx_prize_spin_results_customer
 ON public.prize_spin_results(customer_key, created_at DESC);
 
 
+-- Individual spin results
+CREATE TABLE IF NOT EXISTS public.prize_spin_results (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    customer_key TEXT NOT NULL,
+    purchase_id BIGINT REFERENCES public.prize_spin_purchases(id),
+    prize_id TEXT NOT NULL REFERENCES public.prize_spin_prizes(prize_id),
+    odds_type TEXT NOT NULL CHECK (odds_type IN ('boosted', 'standard')),
+    wipe_started_at TIMESTAMPTZ NOT NULL,
+    odds_snapshot JSONB NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Prize delivery queue
 CREATE TABLE IF NOT EXISTS public.prize_spin_deliveries (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     spin_result_id BIGINT NOT NULL UNIQUE
@@ -107,6 +143,9 @@ CREATE TABLE IF NOT EXISTS public.prize_spin_deliveries (
         REFERENCES public.prize_spin_prizes(prize_id),
     delivery_status TEXT NOT NULL DEFAULT 'pending'
         CHECK (delivery_status IN ('pending', 'processing', 'delivered', 'failed')),
+        CHECK (
+            delivery_status IN ('pending', 'processing', 'delivered', 'failed')
+        ),
     external_reference TEXT,
     attempts INTEGER NOT NULL DEFAULT 0,
     last_error TEXT,
@@ -116,3 +155,32 @@ CREATE TABLE IF NOT EXISTS public.prize_spin_deliveries (
 
 CREATE INDEX IF NOT EXISTS idx_prize_spin_deliveries_pending
 ON public.prize_spin_deliveries(delivery_status, created_at);
+-- Indexes for player history and delivery processing
+CREATE INDEX IF NOT EXISTS idx_prize_spin_results_customer
+ON public.prize_spin_results(customer_key, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_prize_spin_results_wipe
+ON public.prize_spin_results(customer_key, wipe_started_at);
+
+CREATE INDEX IF NOT EXISTS idx_prize_spin_deliveries_pending
+ON public.prize_spin_deliveries(delivery_status, created_at);
+
+-- Published prize schedule
+INSERT INTO public.prize_spin_prizes
+    (prize_id, prize_name, rarity, standard_odds, boosted_odds, display_order)
+VALUES
+    ('tommy_kit', 'Tommy Kit', 'common', 8, 5, 1),
+    ('sar_kit', 'SAR Kit', 'common', 7, 5, 2),
+    ('mp5_kit', 'MP5 Kit', 'common', 7, 6, 3),
+    ('road_sign_kit', 'Road Sign Kit', 'uncommon', 9, 8, 4),
+    ('sulfur_5000', 'Sulfur ×5,000', 'uncommon', 9, 8, 5),
+    ('scrap_500', 'Scrap ×500', 'uncommon', 9, 8, 6),
+    ('ak_kit', 'AK Kit', 'rare', 10, 11, 7),
+    ('resource_kit_10k', '10K Resource Kit', 'rare', 9, 9, 8),
+    ('ak_full_metal', 'AK + Full Metal', 'rare', 10, 11, 9),
+    ('mp5_full_metal', 'MP5 + Full Metal', 'epic', 6, 7, 10),
+    ('explosive_556_256', 'Explosive 5.56 Ammo ×256', 'epic', 6, 7, 11),
+    ('bradley_kit', 'Bradley Kit', 'epic', 5, 7, 12),
+    ('m249_full_metal', 'M249 + Full Metal', 'legendary', 2.5, 4, 13),
+    ('rockets_50', 'Rockets ×50', 'legendary', 2.5, 4, 14)
+ON CONFLICT (prize_id) DO NOTHING;
