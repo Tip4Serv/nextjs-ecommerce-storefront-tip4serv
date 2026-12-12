@@ -11,9 +11,11 @@ import {
   Menu,
   X,
   Trophy,
+  Sparkles,
   ChevronRight,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+
 import { useStore } from '@/hooks/use-api';
 import { useCart } from '@/hooks/use-cart';
 import type { Store } from '@/lib/schemas';
@@ -22,64 +24,63 @@ interface HeaderProps {
   initialStore?: Store | null;
 }
 
-const navItems: {
+const navigation: {
   label: string;
   href: Route;
-  icon?: typeof Trophy;
+  icon?: React.ReactNode;
 }[] = [
   { label: 'Home', href: '/' },
   { label: 'Shop', href: '/shop' },
-  { label: 'Top Supporters', href: '/top-supporters', icon: Trophy },
+  {
+    label: 'Prize Spins',
+    href: '/prize-spins' as Route,
+    icon: <Sparkles size={15} />,
+  },
+  {
+    label: 'Top Supporters',
+    href: '/top-supporters',
+    icon: <Trophy size={15} />,
+  },
 ];
 
 export function Header({ initialStore }: HeaderProps) {
   const { data: fetchedStore } = useStore();
   const store = fetchedStore || initialStore;
+
   const cart = useCart();
   const pathname = usePathname();
 
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [cartPulse, setCartPulse] = useState(false);
-  const [previousCount, setPreviousCount] = useState(0);
-
-  const cartItemCount = cart.getItemCount();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
-    if (mounted && cartItemCount > previousCount) {
-      setCartPulse(true);
-      const timeout = setTimeout(() => setCartPulse(false), 600);
-      setPreviousCount(cartItemCount);
-
-      return () => clearTimeout(timeout);
-    }
-
-    setPreviousCount(cartItemCount);
-  }, [cartItemCount, mounted, previousCount]);
-
-  useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  const isActive = (path: string) =>
-    path === '/' ? pathname === '/' : pathname.startsWith(path);
+  const cartItemCount = mounted ? cart.getItemCount() : 0;
+
+  const isActive = (href: string) => {
+    if (href === '/') return pathname === '/';
+    return pathname.startsWith(href);
+  };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-[#090909]/95 backdrop-blur-xl">
-      {/* Premium top accent */}
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-orange-500/70 to-transparent" />
-
+    <header className="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-[#080706]/95 shadow-[0_8px_35px_rgba(0,0,0,0.35)] backdrop-blur-xl">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-[76px] items-center justify-between gap-4">
+        <div className="flex h-[76px] items-center justify-between gap-5">
 
           {/* BRAND */}
-          <Link href="/" className="group flex shrink-0 items-center gap-3">
-            {store?.logo ? (
-              <div className="relative h-11 w-11 overflow-hidden rounded-xl border border-white/10 transition-all duration-300 group-hover:scale-105 group-hover:border-orange-500/60">
+          <Link
+            href="/"
+            className="group flex shrink-0 items-center gap-3"
+            aria-label="RustySpoons home"
+          >
+            <div className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-orange-500/30 bg-orange-500/10 shadow-[0_0_22px_rgba(249,115,22,0.10)] transition-all duration-300 group-hover:border-orange-500/70 group-hover:shadow-[0_0_25px_rgba(249,115,22,0.2)]">
+              {store?.logo ? (
                 <Image
                   src={store.logo}
                   alt={store.title || 'RustySpoons'}
@@ -88,171 +89,178 @@ export function Header({ initialStore }: HeaderProps) {
                   className="object-cover"
                   unoptimized
                 />
-              </div>
-            ) : (
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-500/30 bg-gradient-to-br from-orange-500 to-orange-700 text-xl font-black text-white shadow-lg shadow-orange-500/10 transition-transform group-hover:scale-105">
-                R
-              </div>
-            )}
+              ) : (
+                <span className="text-xl font-black text-orange-400">
+                  R
+                </span>
+              )}
+            </div>
 
-            <div className="flex flex-col leading-none">
-              <span className="text-lg font-black tracking-tight text-white sm:text-xl">
-                {store?.title || 'RustySpoons'}
-              </span>
-              <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.28em] text-orange-500">
+            <div className="hidden min-[420px]:block">
+              <div className="text-[17px] font-black leading-tight tracking-tight text-white">
+                {store?.title || 'RustySpoons Remastered'}
+              </div>
+              <div className="mt-1 text-[9px] font-bold uppercase tracking-[0.28em] text-orange-400">
                 Gaming Community
-              </span>
+              </div>
             </div>
           </Link>
 
           {/* DESKTOP NAVIGATION */}
-          <nav className="hidden items-center gap-1 lg:flex">
-            {navItems.map((item) => {
+          <nav
+            aria-label="Main navigation"
+            className="hidden items-center gap-1 lg:flex"
+          >
+            {navigation.map((item) => {
               const active = isActive(item.href);
-              const Icon = item.icon;
 
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 ${
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative flex items-center gap-2 rounded-xl px-4 py-3 text-[13px] font-bold transition-all duration-200 ${
                     active
                       ? 'bg-orange-500/10 text-orange-400'
                       : 'text-white/65 hover:bg-white/[0.05] hover:text-white'
                   }`}
                 >
-                  {Icon && <Icon className="h-4 w-4" />}
+                  {item.icon}
                   {item.label}
 
                   {active && (
-                    <span className="absolute bottom-0 left-4 right-4 h-0.5 rounded-full bg-orange-500" />
+                    <motion.span
+                      layoutId="navbar-active"
+                      className="absolute -bottom-[1px] left-4 right-4 h-[2px] rounded-full bg-orange-400 shadow-[0_0_10px_rgba(251,146,60,0.8)]"
+                    />
                   )}
                 </Link>
               );
             })}
 
-            {store?.menu_links?.map((menuLink, index) => (
+            {store?.menu_links?.map((item, index) => (
               <a
-                key={`${menuLink.link}-${index}`}
-                href={menuLink.link.trim()}
+                key={`${item.link}-${index}`}
+                href={item.link.trim()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-xl px-4 py-3 text-sm font-semibold text-white/65 transition-colors hover:bg-white/[0.05] hover:text-orange-400"
+                className="rounded-xl px-4 py-3 text-[13px] font-bold text-white/65 transition-colors hover:bg-white/[0.05] hover:text-orange-400"
               >
-                {menuLink.title}
+                {item.title}
               </a>
             ))}
           </nav>
 
-          {/* CART AND MOBILE BUTTON */}
-          <div className="flex shrink-0 items-center gap-3">
+          {/* DESKTOP CART */}
+          <div className="hidden shrink-0 items-center gap-2 md:flex">
             <Link
               href="/cart"
-              className={`group relative flex items-center gap-2 rounded-xl border px-4 py-3 transition-all duration-200 ${
-                isActive('/cart')
-                  ? 'border-orange-500/40 bg-orange-500/10 text-orange-400'
-                  : 'border-white/10 bg-white/[0.04] text-white hover:border-orange-500/50 hover:bg-orange-500/10 hover:text-orange-400'
-              }`}
+              className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-orange-500/40 bg-gradient-to-br from-orange-500 to-orange-600 px-5 py-3 text-xs font-black uppercase tracking-wider text-white shadow-[0_5px_20px_rgba(234,88,12,0.15)] transition-all duration-300 hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-[0_8px_28px_rgba(234,88,12,0.3)]"
             >
-              <ShoppingCart className="h-5 w-5 transition-transform group-hover:-rotate-6" />
-              <span className="hidden text-sm font-bold sm:inline">Cart</span>
+              <ShoppingCart size={17} />
+              Cart
 
-              <AnimatePresence>
-                {mounted && cartItemCount > 0 && (
-                  <motion.span
-                    key={cartItemCount}
-                    initial={{ scale: 0 }}
-                    animate={{
-                      scale: cartPulse ? [1, 1.35, 1] : 1,
-                    }}
-                    exit={{ scale: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-black text-black shadow-lg shadow-orange-500/30"
-                  >
-                    {cartItemCount}
-                  </motion.span>
-                )}
-              </AnimatePresence>
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-md bg-black/20 px-1.5 text-[10px]">
+                {cartItemCount}
+              </span>
+            </Link>
+          </div>
+
+          {/* MOBILE ACTIONS */}
+          <div className="flex items-center gap-2 md:hidden">
+            <Link
+              href="/cart"
+              aria-label={`Cart, ${cartItemCount} items`}
+              className="relative flex h-10 items-center gap-2 rounded-xl border border-orange-500/30 bg-orange-500/10 px-3 text-orange-400 transition-colors hover:bg-orange-500/20"
+            >
+              <ShoppingCart size={18} />
+              <span className="text-xs font-black">
+                {cartItemCount}
+              </span>
             </Link>
 
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              onClick={() => setMobileMenuOpen((open) => !open)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white transition-all hover:border-orange-500/50 hover:text-orange-400 lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white transition-colors hover:border-orange-500/40 hover:text-orange-400"
             >
-              {mobileMenuOpen ? (
-                <X className="h-5 w-5" />
-              ) : (
-                <Menu className="h-5 w-5" />
-              )}
+              {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
             </button>
           </div>
         </div>
-
-        {/* MOBILE NAVIGATION */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.nav
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.22 }}
-              className="overflow-hidden border-t border-white/[0.08] lg:hidden"
-            >
-              <div className="space-y-1 py-4">
-                {navItems.map((item) => {
-                  const active = isActive(item.href);
-                  const Icon = item.icon;
-
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={`flex items-center justify-between rounded-xl px-4 py-3.5 text-sm font-bold transition-colors ${
-                        active
-                          ? 'bg-orange-500/10 text-orange-400'
-                          : 'text-white/75 hover:bg-white/[0.05] hover:text-white'
-                      }`}
-                    >
-                      <span className="flex items-center gap-3">
-                        {Icon && <Icon className="h-4 w-4" />}
-                        {item.label}
-                      </span>
-                      <ChevronRight className="h-4 w-4 opacity-50" />
-                    </Link>
-                  );
-                })}
-
-                {store?.menu_links?.map((menuLink, index) => (
-                  <a
-                    key={`${menuLink.link}-${index}`}
-                    href={menuLink.link.trim()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-4 py-3.5 text-sm font-bold text-white/75 transition-colors hover:bg-white/[0.05] hover:text-orange-400"
-                  >
-                    {menuLink.title}
-                    <ChevronRight className="h-4 w-4 opacity-50" />
-                  </a>
-                ))}
-
-                <div className="mt-3 rounded-xl border border-orange-500/15 bg-orange-500/[0.06] px-4 py-3">
-                  <p className="text-xs font-bold uppercase tracking-widest text-orange-400">
-                    RustySpoons
-                  </p>
-                  <p className="mt-1 text-xs text-white/45">
-                    Welcome to the community.
-                  </p>
-                </div>
-              </div>
-            </motion.nav>
-          )}
-        </AnimatePresence>
       </div>
+
+      {/* MOBILE MENU */}
+      <AnimatePresence initial={false}>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22 }}
+            className="overflow-hidden border-t border-white/[0.08] bg-[#0b0908] md:hidden"
+          >
+            <nav
+              aria-label="Mobile navigation"
+              className="mx-auto max-w-7xl space-y-1 px-4 py-4 sm:px-6"
+            >
+              {navigation.map((item) => {
+                const active = isActive(item.href);
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center justify-between rounded-xl px-4 py-4 text-sm font-bold transition-colors ${
+                      active
+                        ? 'bg-orange-500/10 text-orange-400'
+                        : 'text-white/75 hover:bg-white/[0.04] hover:text-white'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      {item.icon}
+                      {item.label}
+                    </span>
+                    <ChevronRight size={16} />
+                  </Link>
+                );
+              })}
+
+              {store?.menu_links?.map((item, index) => (
+                <a
+                  key={`${item.link}-${index}`}
+                  href={item.link.trim()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-between rounded-xl px-4 py-4 text-sm font-bold text-white/75 hover:bg-white/[0.04] hover:text-orange-400"
+                >
+                  {item.title}
+                  <ChevronRight size={16} />
+                </a>
+              ))}
+
+              <div className="pt-3">
+                <Link
+                  href="/cart"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 py-4 text-xs font-black uppercase tracking-wider text-white shadow-[0_5px_20px_rgba(234,88,12,0.2)]"
+                >
+                  <ShoppingCart size={16} />
+                  Checkout
+                  <span className="rounded-md bg-black/20 px-2 py-1">
+                    {cartItemCount}
+                  </span>
+                </Link>
+              </div>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
