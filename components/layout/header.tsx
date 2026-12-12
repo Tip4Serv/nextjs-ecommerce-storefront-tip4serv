@@ -3,6 +3,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import type { Route } from 'next';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
@@ -20,6 +21,16 @@ import type { Store } from '@/lib/schemas';
 interface HeaderProps {
   initialStore?: Store | null;
 }
+
+const navItems: {
+  label: string;
+  href: Route;
+  icon?: typeof Trophy;
+}[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Shop', href: '/shop' },
+  { label: 'Top Supporters', href: '/top-supporters', icon: Trophy },
+];
 
 export function Header({ initialStore }: HeaderProps) {
   const { data: fetchedStore } = useStore();
@@ -43,6 +54,7 @@ export function Header({ initialStore }: HeaderProps) {
       setCartPulse(true);
       const timeout = setTimeout(() => setCartPulse(false), 600);
       setPreviousCount(cartItemCount);
+
       return () => clearTimeout(timeout);
     }
 
@@ -56,15 +68,10 @@ export function Header({ initialStore }: HeaderProps) {
   const isActive = (path: string) =>
     path === '/' ? pathname === '/' : pathname.startsWith(path);
 
-  const navItems = [
-    { label: 'Home', href: '/' },
-    { label: 'Shop', href: '/shop' },
-    { label: 'Top Supporters', href: '/top-supporters', icon: Trophy },
-  ];
-
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-[#090909]/95 backdrop-blur-xl">
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-orange-500/60 to-transparent" />
+      {/* Premium top accent */}
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-orange-500/70 to-transparent" />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-[76px] items-center justify-between gap-4">
@@ -72,7 +79,7 @@ export function Header({ initialStore }: HeaderProps) {
           {/* BRAND */}
           <Link href="/" className="group flex shrink-0 items-center gap-3">
             {store?.logo ? (
-              <div className="relative h-11 w-11 overflow-hidden rounded-xl border border-white/10 transition-all duration-300 group-hover:border-orange-500/60 group-hover:scale-105">
+              <div className="relative h-11 w-11 overflow-hidden rounded-xl border border-white/10 transition-all duration-300 group-hover:scale-105 group-hover:border-orange-500/60">
                 <Image
                   src={store.logo}
                   alt={store.title || 'RustySpoons'}
@@ -116,6 +123,7 @@ export function Header({ initialStore }: HeaderProps) {
                 >
                   {Icon && <Icon className="h-4 w-4" />}
                   {item.label}
+
                   {active && (
                     <span className="absolute bottom-0 left-4 right-4 h-0.5 rounded-full bg-orange-500" />
                   )}
@@ -136,7 +144,7 @@ export function Header({ initialStore }: HeaderProps) {
             ))}
           </nav>
 
-          {/* CART + MOBILE BUTTON */}
+          {/* CART AND MOBILE BUTTON */}
           <div className="flex shrink-0 items-center gap-3">
             <Link
               href="/cart"
