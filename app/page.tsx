@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -19,6 +18,19 @@ type PlayerData = {
   players?: number;
   channelName?: string;
 };
+
+const JOIN_STEPS = [
+  { title: "Open Rust Console", text: "Head to the Community Servers tab." },
+  {
+    title: "Search for us",
+    text: "Type RR1 RustySpoons Remastered into the search bar.",
+  },
+  { title: "Join the server", text: "Pick us from the list and jump in." },
+  {
+    title: "Join the Discord",
+    text: "Get wipe news, support and updates from the community.",
+  },
+];
 
 export default function HomePage() {
   const [players, setPlayers] = useState<number | null>(null);
@@ -71,11 +83,11 @@ export default function HomePage() {
       <section className="relative flex min-h-[680px] items-center justify-center overflow-hidden border-b border-[#765039]/20 sm:min-h-[760px]">
 
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-[0.13]"
-          style={{ backgroundImage: "url('/rr1-harbour.webp')" }}
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: "url('/rr1-hero.jpg')" }}
         />
 
-        <div className="absolute inset-0 bg-[#080706]/75" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#080706]/85 via-[#080706]/70 to-[#080706]" />
 
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(190,76,35,0.16),transparent_60%)]" />
 
@@ -259,6 +271,44 @@ export default function HomePage() {
       </section>
 
 
+      {/* HOW TO JOIN */}
+
+      <section className="border-b border-[#765039]/25 bg-[#0d0b09] py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="mb-10">
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#c47b4c]">
+              New here?
+            </p>
+
+            <h2 className="mt-3 text-3xl font-black uppercase text-white sm:text-4xl">
+              How to join.
+            </h2>
+          </div>
+
+          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {JOIN_STEPS.map((step, index) => (
+              <li
+                key={step.title}
+                className="border border-[#765039]/35 bg-[#120e0b] p-6"
+              >
+                <p className="text-3xl font-black text-[#c45c2d]">
+                  0{index + 1}
+                </p>
+
+                <h3 className="mt-3 text-lg font-black uppercase text-white">
+                  {step.title}
+                </h3>
+
+                <p className="mt-2 text-sm leading-6 text-[#a99b8e]">
+                  {step.text}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+
       {/* SHOP */}
 
       <section className="bg-[#090807] py-20">
@@ -333,24 +383,6 @@ export default function HomePage() {
         </div>
       </section>
 
-
-      {/* FOOTER */}
-
-      <footer className="border-t border-[#765039]/25 bg-[#080706]">
-
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-3 px-6 py-7 text-[10px] uppercase tracking-[0.15em] text-[#80756b] sm:flex-row sm:items-center">
-
-          <p className="font-bold">
-            RustySpoons Remastered
-          </p>
-
-          <p>
-            RR1 Survival Network · Rust Console Edition
-          </p>
-
-        </div>
-
-      </footer>
 
     </main>
   );
