@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -12,11 +13,51 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+const siteUrl = "https://rustyspoons-store.uk";
+const logo = "/Fiery%20Rusted%20RR%20Crown%20Emblem.png";
+
 export const metadata: Metadata = {
-  title: "Duster Theme - Premium Gaming Products",
-  description: "Your one-stop shop for premium gaming products, VIP ranks, and exclusive perks",
+  metadataBase: new URL(siteUrl),
+
+  title: {
+    default: "RR1 RustySpoons Remastered",
+    template: "%s | RustySpoons Remastered",
+  },
+
+  description:
+    "The official RR1 RustySpoons Remastered store. Browse exclusive Rust Console Edition kits, lifetime bundles and support the community.",
+
+  applicationName: "RR1 RustySpoons Remastered",
+
   icons: {
-    icon: '/duster-theme-logo.png',
+    icon: logo,
+    shortcut: logo,
+    apple: logo,
+  },
+
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    siteName: "RR1 RustySpoons Remastered",
+    title: "RR1 RustySpoons Remastered",
+    description:
+      "The official RR1 store. Browse exclusive kits, lifetime bundles and support the RustySpoons community.",
+    images: [
+      {
+        url: logo,
+        width: 1200,
+        height: 630,
+        alt: "RR1 RustySpoons Remastered",
+      },
+    ],
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "RR1 RustySpoons Remastered",
+    description:
+      "The official RR1 RustySpoons Remastered Rust Console Edition store.",
+    images: [logo],
   },
 };
 
@@ -25,7 +66,6 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Fetch store info server-side for SSR
   const initialStore = await getStoreWhoami();
 
   return (

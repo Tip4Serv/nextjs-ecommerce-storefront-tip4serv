@@ -1,14 +1,44 @@
+
 @import "tailwindcss";
 
+/* ==========================================
+   RUSTYSPOONS REMASTERED
+   PREMIUM OBSIDIAN / COPPER DESIGN SYSTEM
+========================================== */
+
 :root {
-  --background: #0a0a0f;
-  --foreground: #f5f5f7;
-  --primary: #d4ff00;
-  --secondary: #00e5ff;
-  --accent: #9945ff;
-  --card: #13131a;
-  --border: #1f1f2e;
-  --muted: #808080;
+  color-scheme: dark;
+
+  --background: #080807;
+  --foreground: #f5f0e9;
+
+  --primary: #c75b2b;
+  --secondary: #78371f;
+  --accent: #f09a55;
+
+  --card: #11100e;
+  --border: #39302a;
+  --muted: #aaa198;
+
+  --ember: #ed6533;
+  --ember-dark: #963c21;
+  --rust: #a74727;
+  --steel: #292522;
+  --smoke: #11100e;
+
+  --ice: #b7a28e;
+  --ice-bright: #e8d6c1;
+  --ice-dark: #655044;
+  --pine: #315b43;
+  --holiday-red: #a8322b;
+
+  --copper: #c77a48;
+  --gold: #f0c477;
+  --bronze: #70442c;
+  --surface: #100e0c;
+  --surface-raised: #17130f;
+  --surface-soft: #211811;
+  --line: rgba(199, 122, 72, 0.19);
 }
 
 @theme inline {
@@ -20,45 +50,427 @@
   --color-card: var(--card);
   --color-border: var(--border);
   --color-muted: var(--muted);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-body {
+/* ==========================================
+   GLOBAL BASE
+========================================== */
+
+html {
+  scroll-behavior: smooth;
   background: var(--background);
+  scrollbar-color: #70442c #080807;
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      ellipse at 50% -15%,
+      rgba(199, 91, 43, 0.10),
+      transparent 48%
+    ),
+    var(--background);
   color: var(--foreground);
   font-family: system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
+::selection {
+  background: rgba(199, 91, 43, 0.4);
+  color: #ffffff;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  transition-duration: 200ms;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+
+/* ==========================================
+   PREMIUM ATMOSPHERE
+========================================== */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.17;
+  background-image:
+    radial-gradient(
+      1px 1px at 18px 32px,
+      rgba(255, 219, 180, 0.8) 98%,
+      transparent
+    ),
+    radial-gradient(
+      1.5px 1.5px at 78px 118px,
+      rgba(224, 156, 105, 0.7) 98%,
+      transparent
+    ),
+    radial-gradient(
+      1px 1px at 142px 62px,
+      rgba(255, 255, 255, 0.65) 98%,
+      transparent
+    ),
+    radial-gradient(
+      1px 1px at 205px 155px,
+      rgba(235, 180, 140, 0.7) 98%,
+      transparent
+    );
+  background-size: 280px 190px;
+  animation: ember-drift 35s linear infinite;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #78371f 15%,
+    #c75b2b 38%,
+    #f0c477 50%,
+    #c75b2b 65%,
+    #78371f 85%,
+    transparent
+  );
+  opacity: 0.85;
+  box-shadow: 0 0 14px rgba(199, 91, 43, 0.22);
+}
+
+@keyframes ember-drift {
+  from {
+    background-position: 0 -190px;
+  }
+  to {
+    background-position: 80px 760px;
+  }
+}
+
+/* ==========================================
+   PREMIUM SCROLLBAR
+========================================== */
+
+::-webkit-scrollbar {
+  width: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080807;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    #9b5735,
+    #573522
+  );
+  border: 2px solid #080807;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d18a55;
+}
+
+/* ==========================================
+   COPPER / GOLD GLOW EFFECTS
+========================================== */
+
 .glow-primary {
-  box-shadow: 0 0 20px rgba(212, 255, 0, 0.3);
+  box-shadow:
+    0 0 12px rgba(214, 90, 36, 0.22),
+    0 0 35px rgba(214, 90, 36, 0.09);
 }
 
 .glow-secondary {
-  box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
+  box-shadow:
+    0 0 12px rgba(129, 53, 30, 0.25),
+    0 0 30px rgba(129, 53, 30, 0.1);
 }
 
 .glow-accent {
-  box-shadow: 0 0 20px rgba(153, 69, 255, 0.3);
+  box-shadow:
+    0 0 12px rgba(242, 138, 60, 0.25),
+    0 0 35px rgba(242, 138, 60, 0.12);
 }
 
+.glow-ice {
+  box-shadow:
+    0 0 12px rgba(183, 162, 142, 0.18),
+    0 0 30px rgba(183, 162, 142, 0.08);
+}
+
+.ice-text {
+  color: var(--gold);
+  text-shadow: 0 0 18px rgba(240, 196, 119, 0.18);
+}
+
+.apocalypse-text {
+  color: var(--accent);
+  text-shadow: 0 0 18px rgba(214, 90, 36, 0.18);
+}
+
+/* ==========================================
+   PREMIUM GRADIENTS
+========================================== */
+
 .gradient-primary {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  background: linear-gradient(
+    135deg,
+    #78371f 0%,
+    #c75b2b 48%,
+    #f09a55 100%
+  );
 }
 
 .gradient-card {
-  background: linear-gradient(135deg, rgba(212, 255, 0, 0.05) 0%, rgba(0, 229, 255, 0.05) 100%);
+  background: linear-gradient(
+    145deg,
+    rgba(199, 91, 43, 0.10),
+    rgba(112, 68, 44, 0.06) 55%,
+    rgba(0, 0, 0, 0.25)
+  );
 }
 
-.grid-pattern {
-  background-image: 
-    linear-gradient(rgba(212, 255, 0, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(212, 255, 0, 0.03) 1px, transparent 1px);
-  background-size: 50px 50px;
+.gradient-winter {
+  background: linear-gradient(
+    135deg,
+    rgba(112, 68, 44, 0.30),
+    rgba(19, 16, 13, 0.97) 52%,
+    rgba(129, 53, 30, 0.16)
+  );
 }
+
+/* ==========================================
+   INDUSTRIAL GRID
+========================================== */
+
+.grid-pattern {
+  background-image:
+    linear-gradient(
+      rgba(199, 122, 72, 0.035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(199, 122, 72, 0.035) 1px,
+      transparent 1px
+    );
+  background-size: 54px 54px;
+}
+
+/* ==========================================
+   PREMIUM METAL SURFACES
+========================================== */
+
+.apocalypse-panel {
+  position: relative;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(37, 29, 23, 0.97),
+      rgba(12, 11, 9, 0.99)
+    );
+  border: 1px solid rgba(199, 122, 72, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 15px 40px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(14px);
+}
+
+.apocalypse-border {
+  border: 1px solid rgba(199, 122, 72, 0.35);
+}
+
+.frosted-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(42, 31, 24, 0.88),
+    rgba(12, 11, 9, 0.97)
+  );
+  border: 1px solid rgba(199, 122, 72, 0.23);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.035),
+    0 14px 38px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(16px);
+}
+
+/* ==========================================
+   PREMIUM CARD HOVER
+========================================== */
+
+.premium-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(199, 122, 72, 0.18);
+  background: linear-gradient(
+    145deg,
+    rgba(27, 21, 16, 0.96),
+    rgba(10, 10, 9, 0.98)
+  );
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+  transition:
+    transform 250ms ease,
+    border-color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.premium-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(240, 196, 119, 0.65),
+    transparent
+  );
+  opacity: 0.7;
+}
+
+.premium-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(199, 122, 72, 0.42);
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.42),
+    0 0 28px rgba(199, 91, 43, 0.07);
+}
+
+/* ==========================================
+   EMBER ANIMATIONS
+========================================== */
+
+@keyframes ember-pulse {
+  0%, 100% {
+    opacity: 0.72;
+    box-shadow: 0 0 8px rgba(214, 90, 36, 0.13);
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 22px rgba(214, 90, 36, 0.35);
+  }
+}
+
+.ember-pulse {
+  animation: ember-pulse 3s ease-in-out infinite;
+}
+
+@keyframes ice-pulse {
+  0%, 100% {
+    opacity: 0.72;
+    box-shadow: 0 0 8px rgba(240, 196, 119, 0.10);
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 22px rgba(240, 196, 119, 0.28);
+  }
+}
+
+.ice-pulse {
+  animation: ice-pulse 3.8s ease-in-out infinite;
+}
+
+/* ==========================================
+   OPTIONAL CHRISTMAS ACCENT
+   Use only on seasonal elements.
+========================================== */
+
+.christmas-accent {
+  border-color: rgba(240, 196, 119, 0.4);
+  box-shadow:
+    0 0 16px rgba(240, 196, 119, 0.10),
+    0 0 18px rgba(214, 90, 36, 0.08);
+}
+
+/* ==========================================
+   TIP4SERV
+========================================== */
 
 .tip4serv-overlay-logo {
   margin-left: auto;
   margin-right: auto;
+}
+
+/* ==========================================
+   CHRISTMAS SANTA FLYBY
+========================================== */
+
+.santa-flyby {
+  position: absolute;
+  top: 110px;
+  left: 0;
+  width: 155px;
+  height: auto;
+  aspect-ratio: 383 / 140;
+  background-image: url("/Santa%E2%80%99s%20Flying%20Sleigh%20Animation.gif");
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 50;
+  animation: santa-cross-screen 8s linear infinite;
+}
+
+@keyframes santa-cross-screen {
+  0% {
+    transform: translateX(-200px);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(calc(100vw + 200px));
+    opacity: 0;
+  }
+}
+
+/* ==========================================
+   ACCESSIBILITY / REDUCED MOTION
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .santa-flyby {
+    animation: none;
+    display: none;
+  }
 }

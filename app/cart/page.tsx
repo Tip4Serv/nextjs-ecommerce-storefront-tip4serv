@@ -19,6 +19,7 @@ export default function CartPage() {
   const [flagsLoaded, setFlagsLoaded] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [precheckoutError, setPrecheckoutError] = useState<string | null>(null);
+  const [quantityDrafts, setQuantityDrafts] = useState<Record<number, string>>({});
 
   useEffect(() => {
     cart.clearIfExpired();
@@ -110,6 +111,32 @@ export default function CartPage() {
     }
   };
 
+  const commitQuantity = (index: number, item: (typeof cart.items)[number]) => {
+    const draft = quantityDrafts[index];
+    if (draft === undefined) return;
+
+    const parsedQuantity = Number.parseInt(draft, 10);
+    if (!Number.isFinite(parsedQuantity) || parsedQuantity < 1) {
+      setQuantityDrafts((previous) => {
+        const next = { ...previous };
+        delete next[index];
+        return next;
+      });
+      return;
+    }
+
+    const maxQuantity =
+      typeof item.product.stock === 'number' ? item.product.stock : parsedQuantity;
+    const safeQuantity = Math.max(1, Math.min(parsedQuantity, maxQuantity));
+
+    cart.updateQuantity(item.product.id, safeQuantity, item.customFields);
+    setQuantityDrafts((previous) => {
+      const next = { ...previous };
+      delete next[index];
+      return next;
+    });
+  };
+
   if (cart.items.length === 0) {
     return (
       <div className="min-h-screen py-12">
@@ -196,7 +223,7 @@ export default function CartPage() {
                       </h3>
                     </Link>
                     <p className="text-2xl font-bold text-primary mb-2">
-                      ${(() => {
+                      £{(() => {
                         // For donation products, use donation amount as the price
                         if ('donation' in item.product && item.product.donation && item.donationAmount !== undefined) {
                           return item.donationAmount.toFixed(2);
@@ -257,16 +284,49 @@ export default function CartPage() {
 
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => cart.updateQuantity(item.product.id, item.quantity - 1, item.customFields)}
+                        onClick={() => {
+                          setQuantityDrafts((previous) => {
+                            const next = { ...previous };
+                            delete next[index];
+                            return next;
+                          });
+                          cart.updateQuantity(item.product.id, item.quantity - 1, item.customFields);
+                        }}
                         className="w-8 h-8 rounded-lg bg-background border border-border hover:border-primary transition-colors flex items-center justify-center cursor-pointer"
                       >
                         <Minus className="w-4 h-4" />
                       </button>
-                      <span className="w-8 text-center font-semibold">{item.quantity}</span>
+                      <input
+                        type="number"
+                        min={1}
+                        max={typeof item.product.stock === 'number' ? item.product.stock : undefined}
+                        step={1}
+                        inputMode="numeric"
+                        aria-label={`Quantity for ${item.product.name}`}
+                        value={quantityDrafts[index] ?? String(item.quantity)}
+                        onChange={(event) =>
+                          setQuantityDrafts((previous) => ({
+                            ...previous,
+                            [index]: event.target.value,
+                          }))
+                        }
+                        onBlur={() => commitQuantity(index, item)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter') {
+                            event.currentTarget.blur();
+                          }
+                        }}
+                        className="w-14 rounded-md border border-border bg-background px-1 py-1 text-center font-semibold text-foreground outline-none focus:border-primary"
+                      />
                       <button
                         onClick={() => {
                           const maxQuantity = typeof item.product.stock === 'number' ? item.product.stock : item.quantity + 1;
                           if (item.quantity < maxQuantity) {
+                            setQuantityDrafts((previous) => {
+                              const next = { ...previous };
+                              delete next[index];
+                              return next;
+                            });
                             cart.updateQuantity(item.product.id, item.quantity + 1, item.customFields);
                           }
                         }}
@@ -302,7 +362,7 @@ export default function CartPage() {
                           {item.product.name} x{item.quantity}
                         </span>
                         <span className="font-semibold whitespace-nowrap">
-                          ${(() => {
+                          £{(() => {
                             // For donation products, display the donation amount
                             if ('donation' in item.product && item.product.donation && item.donationAmount !== undefined) {
                               return item.donationAmount.toFixed(2);
@@ -347,7 +407,7 @@ export default function CartPage() {
                   <div className="flex justify-between items-baseline mb-6">
                     <span className="text-lg font-semibold">Total</span>
                     <span className="text-3xl font-bold text-primary">
-                      ${cart.getTotal().toFixed(2)}
+                      £{cart.getTotal().toFixed(2)}
                     </span>
                   </div>
 

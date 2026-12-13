@@ -11,6 +11,12 @@ import type { CustomField } from '@/lib/schemas';
 import { validateCustomRules, getCustomRulesErrorMessage } from '@/lib/custom-rules-utils';
 import { calculateNumberRangeCharge } from '@/lib/cart-utils';
 
+const formatGBP = (amount: number) =>
+  new Intl.NumberFormat('en-GB', {
+    style: 'currency',
+    currency: 'GBP',
+  }).format(amount);
+
 export default function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const { data: product, isLoading } = useProduct(slug);
@@ -294,7 +300,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
     }
 
     if (product?.donation && (!donationAmount || donationAmount < (product?.min_donation || 0))) {
-      setError(`Donation must be at least $${product?.min_donation || 0}`);
+      setError(`Donation must be at least ${formatGBP(product?.min_donation || 0)}`);
       setTimeout(() => setError(null), 5000);
       return;
     }
@@ -611,7 +617,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                   {/* Non-recurring discount badge - shows period and normal price after first payment */}
                   {product.subscription && product.recurring_discount === false && product.old_price && product.old_price > product.price && product.period_num && product.duration_periodicity && (
                     <span className="px-3 py-1.5 text-xs font-semibold rounded-full border border-primary/70 text-primary bg-background/60">
-                      {product.period_num} {product.duration_periodicity}{product.period_num > 1 ? 's' : ''} at ${product.old_price.toFixed(2)}
+                      {product.period_num} {product.duration_periodicity}{product.period_num > 1 ? 's' : ''} at {formatGBP(product.old_price)}
                     </span>
                   )}
                   {product.percent_off && product.percent_off > 0 && product.price > 0 && (
@@ -681,14 +687,14 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
 
               <div className="flex items-baseline gap-4 mb-6">
                 <span className="text-5xl font-bold text-primary">
-                  {calculateTotalPrice() > 0 ? `$${calculateTotalPrice().toFixed(2)}` : 'Free'}
+                  {calculateTotalPrice() > 0 ? formatGBP(calculateTotalPrice()) : 'Free'}
                 </span>
                 {/* For subscriptions with non-recurring discount, show "then original price / period" */}
                 {product.subscription && product.recurring_discount === false && product.old_price && product.old_price > product.price ? (
                   <>
                     <span className="text-lg text-muted">then</span>
                     <span className="text-2xl text-muted">
-                      ${calculateThenPrice().toFixed(2)}
+                      {formatGBP(calculateThenPrice())}
                     </span>
                     {product.period_num && product.period_num > 0 && product.duration_periodicity ? (
                       <span className="text-lg text-muted">
@@ -709,14 +715,14 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                     {/* Show old price strikethrough for recurring discounts or non-subscriptions */}
                     {product.old_price && product.old_price > product.price && product.price > 0 ? (
                       <span className="text-2xl text-muted line-through">
-                        ${(product.old_price * quantity).toFixed(2)}
+                        {formatGBP(product.old_price * quantity)}
                       </span>
                     ) : null}
                   </>
                 )}
                 {product.custom_fields && product.custom_fields.length > 0 && product.price > 0 ? (
                   <span className="text-sm text-muted">
-                    (Base: ${(product.price * quantity).toFixed(2)})
+                    (Base: {formatGBP(product.price * quantity)})
                   </span>
                 ) : null}
               </div>
@@ -750,7 +756,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
               {product?.donation && (
                 <div className="mb-6 space-y-2">
                   <h2 className="text-lg font-semibold">
-                    Donation Amount {product?.min_donation && `(Minimum: $${product.min_donation})`}
+                    Donation Amount {product?.min_donation && `(Minimum: ${formatGBP(product.min_donation)})`}
                   </h2>
                   <input
                     type="number"
@@ -758,7 +764,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                     step="0.01"
                     value={donationAmount ?? ''}
                     onChange={(e) => setDonationAmount(e.target.value ? Number(e.target.value) : undefined)}
-                    placeholder={`Enter donation amount${product?.min_donation ? ` (minimum $${product.min_donation})` : ''}`}
+                    placeholder={`Enter donation amount${product?.min_donation ? ` (minimum ${formatGBP(product.min_donation)})` : ''}`}
                     className="w-full px-4 py-3 rounded-lg bg-card border border-border focus:border-primary outline-none transition-colors"
                   />
                 </div>
@@ -814,7 +820,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                               )}
                               {field.price && field.price > 0 && field.type !== 'select' && (
                                 <span className="text-primary text-xs">
-                                  +${field.price.toFixed(2)}
+                                  +{formatGBP(field.price)}
                                 </span>
                               )}
                             </label>
@@ -834,7 +840,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                                   <span className="font-medium">{field.name}</span>
                                   {field.price && field.price > 0 && (
                                     <span className="text-primary font-semibold">
-                                      +${field.price.toFixed(2)}
+                                      +{formatGBP(field.price)}
                                     </span>
                                   )}
                                 </div>
@@ -931,7 +937,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                                   .map((option) => (
                                     <option key={option.id} value={option.id.toString()}>
                                       {option.name}
-                                      {option.price !== undefined && option.price !== null && option.price > 0 && ` (+$${option.price.toFixed(2)})`}
+                                      {option.price !== undefined && option.price !== null && option.price > 0 && ` (+${formatGBP(option.price)})`}
                                     </option>
                                   ))}
                               </select>
